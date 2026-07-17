@@ -1,63 +1,119 @@
 @extends('layouts.app')
 
-@section('title', 'Ranking | Aula Virtual')
-
 @section('contenido')
-    <section class="section-panel">
-        <div class="section-panel__header">
-            <h2>Ranking de Estudiantes</h2>
-            <p class="section-panel__description">
-                Clasificación basada en el promedio de notas de cada estudiante según las entregas simuladas.
+
+<div class="container">
+
+    <div class="header-seccion">
+        <h1>🏆 Ranking de Estudiantes</h1>
+        <p>
+            Clasificación académica según el promedio obtenido
+            en todas las entregas realizadas.
+        </p>
+    </div>
+
+
+    @if(session('success'))
+        <x-alerta tipo="success" :mensaje="session('success')" />
+    @endif
+
+
+    @if(session('error'))
+        <x-alerta tipo="error" :mensaje="session('error')" />
+    @endif
+
+
+    @if(isset($ranking) && count($ranking) > 0)
+
+        @php
+            $mejorEstudiante = $ranking->first();
+        @endphp
+
+
+        <div class="dashboard-resumen">
+
+            <x-card title="Total estudiantes" class="card-estadistica">
+                <span>
+                    {{ count($ranking) }}
+                </span>
+            </x-card>
+
+
+            <x-card title="Mejor promedio" class="card-estadistica">
+                <span>
+                    {{ number_format($mejorEstudiante['promedio'],2) }}
+                </span>
+            </x-card>
+
+
+            <x-card title="Primer lugar" class="card-estadistica">
+                <span>
+                    {{ $mejorEstudiante['nombre'] }}
+                </span>
+            </x-card>
+
+        </div>
+
+
+        <div class="tabla-contenedor">
+
+            <x-tabla :encabezados="['Posición', 'Estudiante', 'Promedio', 'Entregas', 'Reconocimiento']" class="tabla-moderna">
+                @foreach($ranking as $estudiante)
+                    <tr>
+                        <td>
+                            @if($estudiante['posicion'] == 1)
+                                🥇
+                            @elseif($estudiante['posicion'] == 2)
+                                🥈
+                            @elseif($estudiante['posicion'] == 3)
+                                🥉
+                            @else
+                                {{ $estudiante['posicion'] }}
+                            @endif
+                        </td>
+
+                        <td>
+                            {{ $estudiante['nombre'] }}
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ number_format($estudiante['promedio'],2) }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ $estudiante['cantidad_entregas'] ?? 'N/A' }}
+                        </td>
+
+                        <td>
+                            @if($estudiante['posicion'] <= 3)
+                                <x-badge-estado estado="Top 3" />
+                            @else
+                                <x-badge-estado estado="Participante" />
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+            </x-tabla>
+
+        </div>
+
+
+    @else
+
+        <div class="sin-datos">
+            <h3>
+                No existe información del ranking.
+            </h3>
+            <p>
+                Verifica que existan entregas registradas.
             </p>
         </div>
 
-        @php
-            $ranking = $ranking ?? collect();
-            $mejorPromedio = $ranking->first()['promedio'] ?? 0;
-            $cantParticipantes = $ranking->count();
-        @endphp
+    @endif
 
-        <div class="report-grid report-grid--tables">
-            @component('componentes.tarjeta-reporte', ['titulo' => 'Clasificación general'])
-                @if ($ranking->isNotEmpty())
-                    <div class="table-wrapper">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Posición</th>
-                                    <th>Estudiante</th>
-                                    <th>Promedio</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($ranking as $item)
-                                    <tr>
-                                        <td>#{{ $item['posicion'] }}</td>
-                                        <td>{{ $item['nombre'] }}</td>
-                                        <td>{{ $item['promedio'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <p class="report-empty">No hay datos disponibles para generar el ranking.</p>
-                @endif
-            @endcomponent
 
-            @component('componentes.tarjeta-reporte', ['titulo' => 'Resumen'])
-                <div class="report-kpi">
-                    <div class="kpi-value kpi-success">{{ $cantParticipantes }}</div>
-                    <p class="report-empty">Participantes en el ranking.</p>
-                </div>
-            @endcomponent
+</div>
 
-            @component('componentes.tarjeta-reporte', ['titulo' => 'Mejor promedio'])
-                <div class="report-kpi">
-                    <div class="kpi-value kpi-warning">{{ $mejorPromedio }}</div>
-                    <p class="report-empty">Máximo rendimiento registrado.</p>
-                </div>
-            @endcomponent
-        </div>
-    </section>
 @endsection
