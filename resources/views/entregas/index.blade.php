@@ -12,7 +12,7 @@
         </div>
 
         <div class="grid-layout">
-            <div class="filter-card">
+            <x-card title="Criterios de Búsqueda" class="filter-card">
                 <form action="{{ route('entregas.index') }}" method="GET" class="filter-form">
                     <div class="form-grid">
                         <div class="form-group">
@@ -55,53 +55,36 @@
                         <a href="{{ route('entregas.index') }}" class="btn btn-secondary">Limpiar filtros</a>
                     </div>
                 </form>
-            </div>
+            </x-card>
 
-            <div class="results-card">
-                <div class="results-card__header">
-                    <h3>Resultados</h3>
+            <x-card title="Resultados" class="results-card">
+                <div style="margin-top: -10px; margin-bottom: 15px;">
                     <span class="results-count">{{ $entregas->count() }} resultados encontrados</span>
                 </div>
 
                 @if ($entregas->isNotEmpty())
-                    <div class="table-wrapper">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Estudiante</th>
-                                    <th>Tarea</th>
-                                    <th>Nota</th>
-                                    <th>Estado</th>
-                                    <th>Fecha de entrega</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($entregas as $entrega)
-                                    @php
-                                        $estudiante = collect($estudiantes)->firstWhere('id', $entrega['estudiante_id']);
-                                        $tarea = collect($tareas)->firstWhere('id', $entrega['tarea_id']);
-                                    @endphp
-                                    <tr>
-                                        <td>{{ $entrega['id'] }}</td>
-                                        <td>{{ $estudiante['nombre'] ?? 'No disponible' }}</td>
-                                        <td>{{ $tarea['titulo'] ?? 'No disponible' }}</td>
-                                        <td>{{ $entrega['nota'] }}</td>
-                                        <td>
-                                            <span class="status-badge status-{{ strtolower($entrega['estado']) }}">
-                                                {{ $entrega['estado'] }}
-                                            </span>
-                                        </td>
-                                        <td>{{ $entrega['fecha_entrega'] }}</td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="empty-table">No se encontraron entregas con los criterios seleccionados.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
+                    <x-tabla :encabezados="['#', 'Estudiante', 'Tarea', 'Nota', 'Estado', 'Fecha de entrega']">
+                        @forelse ($entregas as $entrega)
+                            @php
+                                $estudiante = collect($estudiantes)->firstWhere('id', $entrega['estudiante_id']);
+                                $tarea = collect($tareas)->firstWhere('id', $entrega['tarea_id']);
+                            @endphp
+                            <tr>
+                                <td>{{ $entrega['id'] }}</td>
+                                <td>{{ $estudiante['nombre'] ?? 'No disponible' }}</td>
+                                <td>{{ $tarea['titulo'] ?? 'No disponible' }}</td>
+                                <td>{{ $entrega['nota'] }}</td>
+                                <td>
+                                    <x-badge-estado :estado="$entrega['estado']" />
+                                </td>
+                                <td>{{ $entrega['fecha_entrega'] }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="empty-table">No se encontraron entregas con los criterios seleccionados.</td>
+                            </tr>
+                        @endforelse
+                    </x-tabla>
                 @else
                     <div class="empty-state compact">
                         <div class="empty-state__icon">🔎</div>
@@ -109,7 +92,7 @@
                         <a href="{{ route('entregas.index') }}" class="btn btn-primary">Limpiar filtros</a>
                     </div>
                 @endif
-            </div>
+            </x-card>
         </div>
     </section>
 @endsection

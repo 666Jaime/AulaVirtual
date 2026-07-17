@@ -25,65 +25,43 @@
         @endphp
 
         <div class="report-grid report-grid--tables">
-            @component('componentes.tarjeta-reporte', ['titulo' => 'Promedio por Estudiante'])
+            <x-card title="Promedio por Estudiante">
                 @if (! empty($promedioEstudiantes))
-                    <div class="table-wrapper">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Estudiante</th>
-                                    <th>Promedio</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($promedioEstudiantes as $item)
-                                    <tr>
-                                        <td>{{ $item['id'] }}</td>
-                                        <td>{{ $item['nombre'] }}</td>
-                                        <td>{{ $item['promedio'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                    <x-tabla :encabezados="['#', 'Estudiante', 'Promedio']">
+                        @foreach ($promedioEstudiantes as $item)
+                            <tr>
+                                <td>{{ $item['id'] }}</td>
+                                <td>{{ $item['nombre'] }}</td>
+                                <td>{{ $item['promedio'] }}</td>
+                            </tr>
+                        @endforeach
+                    </x-tabla>
                 @else
                     <p class="report-empty">No hay datos disponibles.</p>
                 @endif
-            @endcomponent
+            </x-card>
 
-            @component('componentes.tarjeta-reporte', ['titulo' => 'Promedio por Tarea'])
+            <x-card title="Promedio por Tarea">
                 @if (! empty($promedioTareas))
-                    <div class="table-wrapper">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Tarea</th>
-                                    <th>Promedio</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($promedioTareas as $item)
-                                    <tr>
-                                        <td>{{ $item['id'] }}</td>
-                                        <td>{{ $item['titulo'] }}</td>
-                                        <td>{{ $item['promedio'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                    <x-tabla :encabezados="['#', 'Tarea', 'Promedio']">
+                        @foreach ($promedioTareas as $item)
+                            <tr>
+                                <td>{{ $item['id'] }}</td>
+                                <td>{{ $item['titulo'] }}</td>
+                                <td>{{ $item['promedio'] }}</td>
+                            </tr>
+                        @endforeach
+                    </x-tabla>
                 @else
                     <p class="report-empty">No hay datos disponibles.</p>
                 @endif
-            @endcomponent
+            </x-card>
 
-            @component('componentes.tarjeta-reporte', ['titulo' => 'Porcentaje de Entregas Atrasadas'])
+            <x-card title="Porcentaje de Entregas Atrasadas">
                 <div class="report-kpi">
                     <div class="kpi-value {{ $colorClase }}">{{ $porcentajeAtrasadas }}%</div>
                 </div>
-            @endcomponent
+            </x-card>
         </div>
     </section>
 @endsection

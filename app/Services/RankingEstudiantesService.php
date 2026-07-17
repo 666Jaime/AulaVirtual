@@ -52,9 +52,10 @@ class RankingEstudiantesService
                 }, 0) / $grupo->count();
 
                 return [
-                    'estudiante_id' => $idEstudiante,
-                    'nombre' => $this->estudianteModel->obtenerNombre($idEstudiante),
-                    'promedio' => round($promedio, 2),
+                    'estudiante_id'     => $idEstudiante,
+                    'nombre'            => $this->estudianteModel->obtenerNombre($idEstudiante),
+                    'promedio'          => round($promedio, 2),
+                    'cantidad_entregas' => $grupo->count(),
                 ];
             })
             ->values();
@@ -82,10 +83,11 @@ class RankingEstudiantesService
         return $this->ordenarRanking($this->calcularPromedios($entregas))
             ->map(function (array $item, int $indice): array {
                 return [
-                    'posicion' => $indice + 1,
-                    'estudiante_id' => $item['estudiante_id'],
-                    'nombre' => $item['nombre'],
-                    'promedio' => $item['promedio'],
+                    'posicion'          => $indice + 1,
+                    'estudiante_id'     => $item['estudiante_id'],
+                    'nombre'            => $item['nombre'],
+                    'promedio'          => $item['promedio'],
+                    'cantidad_entregas' => $item['cantidad_entregas'],
                 ];
             })
             ->values();

@@ -28,27 +28,19 @@
 
     <main class="app-shell">
         @if (session('success'))
-            <div class="flash-message flash-success">
-                <strong>Éxito:</strong> {{ session('success') }}
-            </div>
+            <x-alerta tipo="success" :mensaje="session('success')" />
         @endif
 
         @if (session('error'))
-            <div class="flash-message flash-error">
-                <strong>Error:</strong> {{ session('error') }}
-            </div>
+            <x-alerta tipo="error" :mensaje="session('error')" />
         @endif
 
         @if (session('warning'))
-            <div class="flash-message flash-warning">
-                <strong>Advertencia:</strong> {{ session('warning') }}
-            </div>
+            <x-alerta tipo="warning" :mensaje="session('warning')" />
         @endif
 
         @if (session('info'))
-            <div class="flash-message flash-info">
-                <strong>Información:</strong> {{ session('info') }}
-            </div>
+            <x-alerta tipo="info" :mensaje="session('info')" />
         @endif
 
         @yield('contenido')
