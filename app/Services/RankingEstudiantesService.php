@@ -81,6 +81,11 @@ class RankingEstudiantesService
     private function construirRanking(Collection $entregas): Collection
     {
         return $this->ordenarRanking($this->calcularPromedios($entregas))
+            ->filter(function ($item) {
+                return $item['promedio'] >= 60;
+            })
+            ->take(10)
+            ->values()
             ->map(function (array $item, int $indice): array {
                 return [
                     'posicion'          => $indice + 1,
@@ -89,7 +94,6 @@ class RankingEstudiantesService
                     'promedio'          => $item['promedio'],
                     'cantidad_entregas' => $item['cantidad_entregas'],
                 ];
-            })
-            ->values();
+            });
     }
 }

@@ -9,12 +9,8 @@
             <h1>Bienvenido al Aula Virtual</h1>
             <p>
                 Tu espacio académico para consultar entregas, visualizar reportes de rendimiento
-                y seguir el ranking de tus estudiantes en tiempo real.
+                y seguir el ranking de tus estudiantes.
             </p>
-            <div class="hero__actions">
-                <a href="{{ route('entregas.index') }}" class="btn btn-primary">📦 Ver Entregas</a>
-                <a href="{{ route('reportes.index') }}" class="btn btn-secondary">📊 Reportes</a>
-            </div>
         </div>
     </section>
 

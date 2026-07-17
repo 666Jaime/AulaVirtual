@@ -7,7 +7,6 @@ use App\Models\Estudiante;
 use App\Models\Tarea;
 use App\Services\EntregaFilterService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 
 class EntregaController extends Controller
 {
@@ -23,50 +22,46 @@ class EntregaController extends Controller
     }
 
     /**
-     * Muestra la vista de filtro con los datos base.
+     * Punto de entrada único: detecta si hay criterios GET y filtra,
+     * de lo contrario muestra todas las entregas sin filtro.
      */
-    public function mostrarFiltro()
-    {
-        return view('entregas.index', [
-            'estudiantes' => $this->estudianteModel->obtenerEstudiantes(),
-            'tareas' => $this->tareaModel->obtenerTareas(),
-            'entregas' => $this->entregaModel->obtenerCollection(),
-            'criterios' => [],
-        ]);
-    }
-
-    /**
-     * Aplica los criterios recibidos y envía la respuesta a la vista.
-     */
-    public function filtrar(Request $request)
+    public function index(Request $request)
     {
         $criterios = [
-            'estudiante' => $request->filled('estudiante') ? (int) $request->get('estudiante') : null,
-            'tarea' => $request->filled('tarea') ? (int) $request->get('tarea') : null,
-            'estado' => $request->filled('estado') ? trim((string) $request->get('estado')) : null,
+            'estudiante' => $request->filled('estudiante') ? trim((string) $request->get('estudiante')) : null,
+            'tarea'      => $request->filled('tarea')      ? (int) $request->get('tarea')      : null,
+            'estado'     => $request->filled('estado')     ? trim((string) $request->get('estado')) : null,
         ];
 
-        $entregas = $this->entregaFilterService->filtrarEntregas($criterios);
+        $hayFiltros = array_filter($criterios, fn($v) => $v !== null && $v !== '');
 
-        if ($entregas->isNotEmpty()) {
-            session()->flash('success', 'Filtro aplicado correctamente.');
+        if (!empty($hayFiltros)) {
+            // Aplica filtros y lanza mensaje de resultado
+            $entregas = $this->entregaFilterService->filtrarEntregas($criterios);
+
+            if ($entregas->isNotEmpty()) {
+                session()->flash('success', "Se encontraron {$entregas->count()} entrega(s) con los criterios seleccionados.");
+            } else {
+                session()->flash('warning', 'No se encontraron entregas con los criterios seleccionados. Intenta con otros filtros.');
+            }
         } else {
-            session()->flash('warning', 'No se encontraron entregas con los criterios seleccionados.');
+            // Sin filtros: muestra todas
+            $entregas = $this->entregaModel->obtenerCollection();
         }
 
-        return view('entregas.index', [
-            'estudiantes' => $this->estudianteModel->obtenerEstudiantes(),
-            'tareas' => $this->tareaModel->obtenerTareas(),
-            'entregas' => $entregas,
-            'criterios' => $criterios,
-        ]);
-    }
+        // Ordenar estudiantes por apellido A-Z
+        $estudiantesOrdenados = $this->estudianteModel->obtenerEstudiantes()
+            ->sortBy(function ($e) {
+                $partes = explode(' ', $e['nombre']);
+                return iconv('UTF-8', 'ASCII//TRANSLIT', strtolower(end($partes)));
+            })
+            ->values();
 
-    /**
-     * Mantiene compatibilidad con la ruta existente.
-     */
-    public function index()
-    {
-        return $this->mostrarFiltro();
+        return view('entregas.index', [
+            'estudiantes' => $estudiantesOrdenados,
+            'tareas'      => $this->tareaModel->obtenerTareas(),
+            'entregas'    => $entregas,
+            'criterios'   => $criterios,
+        ]);
     }
 }

@@ -13,16 +13,6 @@
     </div>
 
 
-    @if(session('success'))
-        <x-alerta tipo="success" :mensaje="session('success')" />
-    @endif
-
-
-    @if(session('error'))
-        <x-alerta tipo="error" :mensaje="session('error')" />
-    @endif
-
-
     @if(isset($ranking) && count($ranking) > 0)
 
         @php
@@ -41,7 +31,7 @@
 
             <x-card title="Mejor promedio" class="card-estadistica">
                 <span>
-                    {{ number_format($mejorEstudiante['promedio'],2) }}
+                    {{ number_format($mejorEstudiante['promedio'],2) }}<small style="font-size: 0.5em; color: var(--muted);">/100</small>
                 </span>
             </x-card>
 
@@ -76,10 +66,14 @@
                             {{ $estudiante['nombre'] }}
                         </td>
 
-                        <td>
-                            <strong>
-                                {{ number_format($estudiante['promedio'],2) }}
-                            </strong>
+                        <td class="td-nota">
+                            @php
+                                $promedio = (int) $estudiante['promedio'];
+                                $notaClase = $promedio >= 70 ? 'nota-aprobado' : ($promedio >= 50 ? 'nota-regular' : 'nota-reprobado');
+                            @endphp
+                            <span class="nota-pill {{ $notaClase }}">
+                                {{ number_format($estudiante['promedio'], 1) }}<small>/100</small>
+                            </span>
                         </td>
 
                         <td>
@@ -87,10 +81,16 @@
                         </td>
 
                         <td>
-                            @if($estudiante['posicion'] <= 3)
+                            @if($estudiante['posicion'] == 1)
+                                <x-badge-estado estado="Top 1" />
+                            @elseif($estudiante['posicion'] == 2)
+                                <x-badge-estado estado="Top 2" />
+                            @elseif($estudiante['posicion'] == 3)
                                 <x-badge-estado estado="Top 3" />
+                            @elseif($estudiante['promedio'] >= 80)
+                                <x-badge-estado estado="Excelente" />
                             @else
-                                <x-badge-estado estado="Participante" />
+                                <x-badge-estado estado="Bueno" />
                             @endif
                         </td>
                     </tr>

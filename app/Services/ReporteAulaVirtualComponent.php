@@ -58,18 +58,34 @@ class ReporteAulaVirtualComponent
      */
     private function promedioPorEstudiante(Collection $entregas): array
     {
+        // IDs de las 4 tareas que existen en el sistema
+        $tareasIds = [1, 2, 3, 4];
+
         return $entregas
             ->groupBy('estudiante_id')
-            ->map(function (Collection $grupo, int $idEstudiante): array {
-                $promedio = $grupo->reduce(function (float $acumulador, array $entrega): float {
-                    return $acumulador + (float) $entrega['nota'];
-                }, 0) / $grupo->count();
+            ->map(function (Collection $grupo, int $idEstudiante) use ($tareasIds): array {
+                // Sólo considera notas donde el alumno presentó o se atrasó (no "No presento")
+                $notasValidas = $grupo->filter(fn($e) => $e['estado'] !== 'No presento');
 
-                return [
-                    'id' => $idEstudiante,
-                    'nombre' => $this->estudianteModel->obtenerNombre($idEstudiante),
-                    'promedio' => round($promedio, 2),
-                ];
+                $promedio = $notasValidas->isNotEmpty()
+                    ? $notasValidas->reduce(fn(float $acc, array $e): float => $acc + (float) $e['nota'], 0)
+                        / $notasValidas->count()
+                    : 0;
+
+                // Construir las notas individuales por tarea
+                $notas = [];
+                foreach ($tareasIds as $tareaId) {
+                    $entrega = $grupo->firstWhere('tarea_id', $tareaId);
+                    $notas["tarea_{$tareaId}"] = $entrega
+                        ? ['nota' => (int) $entrega['nota'], 'estado' => $entrega['estado']]
+                        : ['nota' => null, 'estado' => '—'];
+                }
+
+                return array_merge([
+                    'id'       => $idEstudiante,
+                    'nombre'   => $this->estudianteModel->obtenerNombre($idEstudiante),
+                    'promedio' => round($promedio, 1),
+                ], $notas);
             })
             ->values()
             ->all();

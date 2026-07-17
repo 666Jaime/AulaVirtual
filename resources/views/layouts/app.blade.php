@@ -27,29 +27,13 @@
     </nav>
 
     <main class="app-shell">
-        @if (session('success'))
-            <x-alerta tipo="success" :mensaje="session('success')" />
-        @endif
-
-        @if (session('error'))
-            <x-alerta tipo="error" :mensaje="session('error')" />
-        @endif
-
-        @if (session('warning'))
-            <x-alerta tipo="warning" :mensaje="session('warning')" />
-        @endif
-
-        @if (session('info'))
-            <x-alerta tipo="info" :mensaje="session('info')" />
-        @endif
-
         @yield('contenido')
     </main>
 
     <footer class="footer">
         <div class="footer__content">
             <p><strong>Sistema Aula Virtual</strong></p>
-            <p>Laravel 12 · PHP 8 · Programación Web</p>
+            <p>Todos los derechos reservados.</p>
         </div>
     </footer>
 

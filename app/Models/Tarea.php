@@ -6,11 +6,6 @@ use Illuminate\Support\Collection;
 
 class Tarea
 {
-    /**
-     * Datos simulados de tareas.
-     *
-     * @var array<int, array{id: int, titulo: string, descripcion: string, fecha_limite: string, puntaje_maximo: int}>
-     */
     private array $tareas = [
         [
             'id' => 1,
@@ -39,13 +34,6 @@ class Tarea
             'descripcion' => 'Representar la arquitectura MVC con ejemplos claros del proyecto actual.',
             'fecha_limite' => '2026-07-28',
             'puntaje_maximo' => 18,
-        ],
-        [
-            'id' => 5,
-            'titulo' => 'Práctica de Blade',
-            'descripcion' => 'Crear plantillas reutilizables y componentes básicos en Blade.',
-            'fecha_limite' => '2026-07-30',
-            'puntaje_maximo' => 22,
         ],
     ];
 

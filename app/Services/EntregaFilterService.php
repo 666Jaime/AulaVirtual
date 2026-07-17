@@ -13,11 +13,17 @@ class EntregaFilterService
     private Entrega $entregaModel;
 
     /**
-     * Inicializa el servicio con el modelo de entregas.
+     * Modelo de estudiantes para resolver IDs por nombre.
+     */
+    private \App\Models\Estudiante $estudianteModel;
+
+    /**
+     * Inicializa el servicio con los modelos necesarios.
      */
     public function __construct()
     {
         $this->entregaModel = new Entrega();
+        $this->estudianteModel = new \App\Models\Estudiante();
     }
 
     /**
@@ -42,7 +48,7 @@ class EntregaFilterService
     {
         return $coleccion
             ->when(! empty($criterios['estudiante']), function (Collection $items) use ($criterios): Collection {
-                return $this->filtrarPorEstudiante($items, (int) $criterios['estudiante']);
+                return $this->filtrarPorEstudiante($items, (string) $criterios['estudiante']);
             })
             ->when(! empty($criterios['tarea']), function (Collection $items) use ($criterios): Collection {
                 return $this->filtrarPorTarea($items, (int) $criterios['tarea']);
@@ -53,12 +59,19 @@ class EntregaFilterService
     }
 
     /**
-     * Filtra la colección por estudiante.
+     * Filtra la colección por nombre de estudiante (búsqueda parcial).
      */
-    private function filtrarPorEstudiante(Collection $coleccion, int $idEstudiante): Collection
+    private function filtrarPorEstudiante(Collection $coleccion, string $nombreEstudiante): Collection
     {
+        $estudiantesIds = $this->estudianteModel->obtenerEstudiantes()
+            ->filter(function ($estudiante) use ($nombreEstudiante) {
+                return stripos($estudiante['nombre'], $nombreEstudiante) !== false;
+            })
+            ->pluck('id')
+            ->toArray();
+
         return $coleccion
-            ->where('estudiante_id', $idEstudiante)
+            ->whereIn('estudiante_id', $estudiantesIds)
             ->values();
     }
 
