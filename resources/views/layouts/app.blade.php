@@ -22,7 +22,7 @@
             <a href="{{ route('inicio') }}" class="nav-link {{ request()->routeIs('inicio') ? 'active' : '' }}">Inicio</a>
             <a href="{{ route('entregas.index') }}" class="nav-link {{ request()->routeIs('entregas.index') ? 'active' : '' }}">Filtro de Entregas</a>
             <a href="{{ route('reportes.index') }}" class="nav-link {{ request()->routeIs('reportes.index') ? 'active' : '' }}">Reportes</a>
-            <a href="{{ route('ranking.index') }}" class="nav-link {{ request()->routeIs('ranking.index') ? 'active' : '' }}">Ranking</a>
+            <a href="{{ route('ranking') }}" class="nav-link {{ request()->routeIs('ranking') ? 'active' : '' }}">Ranking</a>
         </div>
     </nav>
 

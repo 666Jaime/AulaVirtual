@@ -555,3 +555,85 @@ body::before {
         margin-top: 110px;
     }
 }
+/* RANKING */
+
+.header-seccion{
+    margin-bottom:30px;
+}
+
+.dashboard-resumen{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    margin-bottom:30px;
+}
+
+
+.card-estadistica{
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(15px);
+    padding:25px;
+    border-radius:20px;
+    text-align:center;
+}
+
+
+.card-estadistica h3{
+    font-size:16px;
+}
+
+
+.card-estadistica span{
+    display:block;
+    margin-top:15px;
+    font-size:30px;
+    font-weight:bold;
+}
+
+
+.tabla-contenedor{
+    overflow-x:auto;
+}
+
+
+.tabla-moderna{
+    width:100%;
+    border-collapse:collapse;
+}
+
+
+.tabla-moderna th,
+.tabla-moderna td{
+    padding:15px;
+    text-align:center;
+}
+
+
+.tabla-moderna tbody tr{
+    transition:.3s;
+}
+
+
+.tabla-moderna tbody tr:hover{
+    transform:scale(1.01);
+}
+
+
+.badge-premio{
+    background:#ffd700;
+    padding:6px 15px;
+    border-radius:20px;
+}
+
+
+.badge-normal{
+    background:#ddd;
+    padding:6px 15px;
+    border-radius:20px;
+}
+
+
+.sin-datos{
+    text-align:center;
+    padding:40px;
+}

@@ -31,7 +31,7 @@
             <p>Prepárate para visualizar indicadores, métricas y resúmenes del rendimiento.</p>
         </a>
 
-        <a href="{{ route('ranking.index') }}" class="feature-card">
+        <a href="{{ route('ranking') }}" class="feature-card">
             <div class="feature-card__icon">🏆</div>
             <h3>Ranking de Estudiantes</h3>
             <p>Establece la base de una experiencia de comparación y motivación académica.</p>
